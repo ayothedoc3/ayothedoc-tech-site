@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ayothedoc De-identify: on-device de-identification of clinical text for African healthcare</title>
+  <meta name="description" content="Open-source (Apache-2.0) de-identification of clinical text that runs in your browser or on your machine. Built for African healthcare, starting with Nigerian notes. The text you paste never leaves your device.">
+  <meta name="theme-color" content="#0f766e">
+  <meta property="og:title" content="Ayothedoc De-identify">
+  <meta property="og:description" content="On-device de-identification of clinical text for African, starting with Nigerian, healthcare. Open source, Apache-2.0.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#demo">Skip to the demo</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Ayothedoc De-identify, home">
+        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M9 11h14M9 16h8M9 21h11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="14" width="6" height="4" rx="1.5" fill="#99f6e4"/></svg>
+        <span>Ayothedoc De-identify</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#demo">Demo</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#open-source">Open source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Open source · Apache-2.0 · Runs on your device</p>
+        <h1>On-device de-identification of clinical text for African healthcare, starting with Nigeria.</h1>
+        <p class="lede">Ayothedoc De-identify finds names, dates, phone numbers, addresses and record numbers in a clinical note and masks them, in your browser. The note is never uploaded.</p>
+        <p class="cta">
+          <a class="btn primary" href="#demo">Try the demo</a>
+          <a class="btn" href="https://github.com/ayothedoc3/ayothedoc-deidentify">View the source on GitHub</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="demo" class="wrap demo" aria-labelledby="demo-h">
+      <h2 id="demo-h">Try it on a note</h2>
+      <p class="muted">The page opens with a synthetic Nigerian outpatient note. Every person, phone number and identifier in the samples is invented. Edit the text, switch the method, or paste your own.</p>
+      <p class="warn" role="note"><strong>Not a certified HIPAA, GDPR or NDPR de-identification tool.</strong> A person has to review the output before it is shared, stored or sent to a model. This is a demonstration of an open-source tool.</p>
+
+      <div class="controls">
+        <div class="seg" role="group" aria-label="De-identification method">
+          <button type="button" data-method="mask" aria-pressed="true">Mask</button>
+          <button type="button" data-method="replace" aria-pressed="false">Replace</button>
+          <button type="button" data-method="hash" aria-pressed="false">Hash</button>
+        </div>
+        <button type="button" id="sample">Nigerian sample</button>
+        <button type="button" id="us-sample">US sample</button>
+        <button type="button" id="clear">Clear</button>
+        <button type="button" id="copy">Copy output</button>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <label for="input">Clinical text</label>
+          <textarea id="input" spellcheck="false" autocomplete="off" aria-describedby="local-note"></textarea>
+        </div>
+        <div class="panel">
+          <h3 id="out-h">De-identified output</h3>
+          <pre id="output" aria-live="polite" aria-labelledby="out-h"></pre>
+        </div>
+      </div>
+      <p class="counts" id="counts" aria-live="polite"></p>
+      <p class="muted small" id="local-note">Detection and rewriting run in this page. Nothing you type is sent anywhere.</p>
+
+      <details class="model">
+        <summary>Optional: add an English name model</summary>
+        <p>The default rules need no download. You can also switch on a general-purpose English name model, <code>Xenova/bert-base-NER</code>, run with transformers.js inside your browser. Enabling it downloads the library and model weights once from public CDNs (jsDelivr and Hugging Face). <strong>Your note is not part of those requests.</strong> It was trained on English news text, not Nigerian clinical notes, so it misses many names and can mark ordinary words. It is off until you click.</p>
+        <p><button type="button" id="model">Enable local name model</button> <span class="status" id="model-status" role="status">Off. The page makes no network request for the note either way.</span></p>
+      </details>
+      <noscript><p class="warn">The demo needs JavaScript. It runs entirely in your browser.</p></noscript>
+    </section>
+
+    <section id="how" class="wrap block" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <div class="cards">
+        <article>
+          <h3>1. Rules find identifiers</h3>
+          <p>Pattern rules read the note and mark spans: <code>NAME</code>, <code>DATE</code>, <code>PHONE</code>, <code>EMAIL</code>, <code>ADDRESS</code>, <code>MRN</code>, <code>ID</code>, <code>SSN</code> and <code>ZIP</code>. Names are tagged when a label (<em>Patient:</em>, <em>Next of kin:</em>) or an honorific (<em>Dr</em>, <em>Mrs</em>, <em>Alhaji</em>, <em>Nurse</em>) is attached.</p>
+        </article>
+        <article>
+          <h3>2. Built for Nigerian notes</h3>
+          <p>The rules cover <code>+234</code> and <code>080x</code> phone formats, day-month-year dates, NHIS and NIN labels, hospital folder and card numbers, and streets such as Close, Crescent and Estate. Clinical words such as ward names and drug names are left readable.</p>
+        </article>
+        <article>
+          <h3>3. You choose how to rewrite</h3>
+          <p><strong>Mask</strong> writes <code>[NAME]</code>. <strong>Replace</strong> writes a stand-in from a fixed public list and moves dates forward 17 days. <strong>Hash</strong> writes a short token such as <code>name_a1b2c3</code>. Replace and hash are not secret and are for readable demos, not for publishing pseudonyms.</p>
+        </article>
+        <article>
+          <h3>4. Optional name model</h3>
+          <p>You can add an off-the-shelf English name model that also runs in the browser. It is off by default, and it is a general English model, not one trained on West African names.</p>
+        </article>
+      </div>
+      <h3 class="limits-h">What it does not do yet</h3>
+      <ul class="limits">
+        <li>A name in plain prose with no label or honorific is missed unless the optional model is on.</li>
+        <li>Relative dates, ages over 89, URLs, IP addresses, device identifiers and photographs are outside the rules.</li>
+        <li>It has not been validated on real clinical records, and there is no trained African-language model yet. The project's own evaluation is a development check on synthetic notes, described in the README.</li>
+      </ul>
+    </section>
+
+    <section id="privacy" class="wrap block" aria-labelledby="privacy-h">
+      <h2 id="privacy-h">Privacy: the text stays on your device</h2>
+      <div class="two">
+        <div>
+          <ul class="ticks">
+            <li>The detection rules are JavaScript that runs in your browser tab. The text you paste is not uploaded, stored or logged by this site.</li>
+            <li>There are no accounts, no cookies, no analytics and no tracking scripts on this page.</li>
+            <li>The command-line version of the tool opens no network connection.</li>
+            <li>The only optional network request is the one that downloads the name model, and it does not include your note.</li>
+          </ul>
+        </div>
+        <div class="note">
+          <p><strong>Why on-device?</strong> Clinical notes are sensitive, and sending them to a third-party service to remove identifiers defeats the purpose. Running the rules where the note already is keeps that decision with the clinic.</p>
+          <p class="small muted">You can check this yourself. The page is plain static files, and your browser's network tab shows no request when you type.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="open-source" class="wrap block" aria-labelledby="os-h">
+      <h2 id="os-h">Open source, Apache-2.0</h2>
+      <p>The engine is a small TypeScript library with no runtime dependencies, a command-line tool, a test suite and continuous integration. Read it, run it, change it, or send a fix.</p>
+      <p class="cta">
+        <a class="btn primary" href="https://github.com/ayothedoc3/ayothedoc-deidentify">github.com/ayothedoc3/ayothedoc-deidentify</a>
+        <a class="btn" href="https://github.com/ayothedoc3/ayothedoc-deidentify/blob/main/LICENSE">Apache-2.0 licence</a>
+      </p>
+      <pre class="code" aria-label="Command-line example">printf '%s\n' 'Patient: Adaeze Okonkwo  Phone: +234 803 555 0142' | npm run cli -- --method mask
+# Patient: [NAME]  Phone: [PHONE]</pre>
+      <p class="muted small">This site's demo uses the same engine files that the repository builds. See the site's own repository for how they are synced.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div>
+        <strong>Ayothedoc</strong>
+        <p class="small">Healthcare AI consulting and tools. Founded 2020.</p>
+      </div>
+      <div>
+        <p class="small">Contact: <a href="mailto:contact@ayothedoc.com">contact@ayothedoc.com</a></p>
+        <p class="small"><a href="https://ayothedoc.com">ayothedoc.com</a> · <a href="https://github.com/ayothedoc3/ayothedoc-deidentify">GitHub</a></p>
+      </div>
+      <p class="small muted full">© 2026 Ayothedoc. Software released under the Apache License 2.0. Not a certified de-identification tool; review all output.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
