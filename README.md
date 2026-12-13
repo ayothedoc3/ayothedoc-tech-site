@@ -14,7 +14,7 @@ python3 -m http.server 8080   # then open http://127.0.0.1:8080/
 
 ## Hosting (GitHub Pages)
 
-Pages serves the `main` branch root. To attach the domain, add a `CNAME` file containing `ayothedoc.tech` (or set the custom domain in Settings → Pages), create the DNS records below at the DNS host for `ayothedoc.tech`, then tick **Enforce HTTPS** once GitHub has issued the certificate.
+Settings → Pages → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`. Preview URL: <https://ayothedoc3.github.io/ayothedoc-tech-site/>. To attach the domain, commit a `CNAME` file containing `ayothedoc.tech` (or set the custom domain in Settings → Pages), create the DNS records below at the DNS host for `ayothedoc.tech`, then tick **Enforce HTTPS** once GitHub has issued the certificate.
 
 | Type | Name | Value |
 | --- | --- | --- |
